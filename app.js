@@ -20,7 +20,7 @@ const INT=[1,2,4,7,30,90,180,365];
 const FREQ=['Tous les jours','Tous les 2 jours','Tous les 4 jours','Chaque semaine','Chaque mois','Tous les 3 mois','Tous les 6 mois','Chaque année'];
 const COLORS=['#8b7cff','#4fc3f7','#4dd0a8','#c4f25f','#ffd54f','#ffa25f','#ff7a7a','#f48fb1','#ce93d8','#90a4ae',
   '#5c9dff','#26c6da','#66bb6a','#a1887f','#ffcc80','#ff8a65','#f06292','#ba68c8','#7986cb','#e0e0e0'];
-const KEY='memo-cartes', APPV='9';
+const KEY='memo-cartes', APPV='10';
 const TITLES={accueil:"Aujourd'hui",paquets:'Paquets',reglages:'Réglages & données'};
 
 /* ---------- Données ---------- */
@@ -246,7 +246,8 @@ function render(){
 
 /* ---------- Révision ---------- */
 function start(deckId,ids,practice){
-  ids=ids||shuffle(dueOf(deckId||null).map(c=>c.id));
+  /* Les cartes les plus avancées d'abord (boîte la plus haute : 1 mois avant 1 semaine, avant 4 jours…), puis dans l'ordre du paquet. */
+  ids=ids||dueOf(deckId||null).map((c,i)=>[c,i]).sort((x,y)=>y[0].box-x[0].box||x[1]-y[1]).map(x=>x[0].id);
   if(!ids.length)return toast('Rien à réviser');
   S.q={deck:deckId||null,ids,i:0,shown:false,ok:0,ko:0,failed:[],undo:null,practice:!!practice};
   render(); scrollTo(0,0);
