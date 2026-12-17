@@ -5,9 +5,9 @@ body{margin:0;padding:0}
 
 /* Thème sombre unique ; --c = couleur du paquet en cours (bandeaux, points, boutons colorés). */
 :root{
-  --bg:#0d0f1a; --card:#151826; --card2:#1d2133; --chip:#262b40; --line:#262a3c; --ink:#f4f5fb; --ink2:#a0a5bb; --ink3:#71768d;
-  --acc:#8b7cff; --acc-ink:#0f0b24; --ok:#4dd0a8; --ok-ink:#06231a; --ko:#ff7a7a; --ko-ink:#2a0909; --danger-line:#5a2b33;
-  --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:dark;
+  --bg:#eef2ec; --card:#f9fbf8; --card2:#f1f5f0; --chip:#e6ece5; --line:#dde3dc; --ink:#1e2a22; --ink2:#5c665f; --ink3:#8a948c;
+  --acc:#3f7a55; --acc-ink:#ffffff; --ok:#15803d; --ok-ink:#ffffff; --ko:#b8433a; --ko-ink:#ffffff; --danger-line:#ecc5c0;
+  --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:light;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
@@ -61,10 +61,10 @@ em{font-style:normal;color:var(--c,var(--acc));font-weight:600}
 
 .btn{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:10px 16px;min-height:44px;font-weight:700;white-space:nowrap}
 .btn.acc{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-.btn.colored{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#11131c}
+.btn.colored{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#1e2a22}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:11px}
 .btn.red{color:var(--ko)}
-.btn.armed{border-color:var(--danger-line);background:#2a1418;color:var(--ko)}
+.btn.armed{border-color:var(--danger-line);background:#f6e1de;color:var(--ko)}
 .btn:disabled{opacity:.4;cursor:default}
 .link{background:none;border:0;padding:0;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -111,11 +111,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c,var(--
 .ftop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .spk{flex:none;width:44px;height:44px;margin:-8px -8px 0 0;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);display:grid;place-items:center}
 .spk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.spk:active{background:var(--c,var(--acc));color:#11131c}
+.spk:active{background:var(--c,var(--acc));color:#1e2a22}
 .tools{flex:none;display:flex;gap:8px;margin:-8px -8px 0 0}
 .tools .spk{margin:0}
 .spk.del{color:var(--ink2)}
-.spk.del:active,.spk.del.armed{background:#2a1418;border-color:var(--danger-line);color:var(--ko)}
+.spk.del:active,.spk.del.armed{background:#f6e1de;border-color:var(--danger-line);color:var(--ko)}
 .face .lab{font-size:13px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
 .face .txt{flex:1;display:grid;place-items:center;text-align:center;font-size:clamp(22px,6vw,34px);font-weight:700;line-height:1.25;overflow-wrap:anywhere;white-space:pre-wrap}
 .face .hint{font-size:13px;color:var(--ink3);text-align:center}
@@ -130,7 +130,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c,var(--
 .score div{border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center}
 .score b{font-size:40px;font-weight:800;line-height:1.1}
 .score span{font-size:13px}
-.okc{background:#13302a;color:var(--ok)} .koc{background:#331a1e;color:var(--ko)}
+.okc{background:#dcefe3;color:var(--ok)} .koc{background:#f6e1de;color:var(--ko)}
 .hero.center{align-items:stretch;text-align:center}
 
 /* Réglages */
@@ -141,14 +141,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c,var(--
 
 /* Dialogue */
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 40px)}
-dialog::backdrop{background:rgba(5,6,12,.7)}
+dialog::backdrop{background:rgba(30,42,34,.45)}
 #dlgf{padding:18px;display:flex;flex-direction:column;gap:14px}
 .item.selmode{gap:10px}
 #cardlist .item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .item.on{border-color:var(--acc);background:var(--card2)}
 .chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink3);display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--acc-ink)}
 .item.on .chk{background:var(--acc);border-color:var(--acc)}
-.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(728px,calc(100vw - 24px));background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:15}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(728px,calc(100vw - 24px));background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(30,42,34,.18);z-index:15}
 .selbar select{flex:1 1 140px;width:auto;min-height:36px;padding:6px 10px}
 .app:has(.selbar){padding-bottom:170px}
 .merge{border-top:1px solid var(--line);padding-top:14px}
@@ -164,10 +164,10 @@ dialog::backdrop{background:rgba(5,6,12,.7)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* Carte de l'Europe */
 .carte{display:block;width:100%;height:auto;border-radius:16px;overflow:hidden}
-.carte .sea{fill:#0f1324}
-.carte .land{fill:#2b3150}
-.carte .bord{fill:none;stroke:#4a5277;stroke-width:.7;vector-effect:non-scaling-stroke}
-.carte .pt{fill:var(--c,var(--acc));stroke:#0d0f1a;stroke-width:3}
+.carte .sea{fill:#dbe7ee}
+.carte .land{fill:#cfdccf}
+.carte .bord{fill:none;stroke:#9aa79c;stroke-width:.7;vector-effect:non-scaling-stroke}
+.carte .pt{fill:var(--c,var(--acc));stroke:#eef2ec;stroke-width:3}
 .carte .mk:not(.on) .pt{opacity:.7}
 .carte .hit{fill:transparent}
 .carte [data-act]{cursor:pointer}

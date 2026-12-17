@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Mémo : cartes de révision à répétition espacée (méthode Leitner), par paquets et dans les deux sens.">
-<meta name="theme-color" content="#0d0f1a">
+<meta name="theme-color" content="#eef2ec">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mémo">
@@ -36,5 +36,64 @@
 
 <script src="carte-europe.js"></script>
 <script src="app.js"></script>
+
+<!-- Cartes repliables : flèche en haut à droite de chaque carte qui a un titre -->
+<style>
+.cz-card{position:relative}
+.cz-card>.cz-head{padding-right:44px}
+.cz-btn{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;border-radius:9px;border:1px solid var(--line,#dde3dc);background:var(--card,var(--surface,#f9fbf8));color:var(--ink2,var(--muted,#5c665f));display:grid;place-items:center;cursor:pointer;z-index:2}
+.cz-btn:hover{color:var(--ink,#1e2a22)}
+.cz-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.cz-card.cz-off .cz-btn svg{transform:rotate(180deg)}
+.cz-card.cz-off>:not(.cz-head):not(.cz-btn){display:none!important}
+.cz-card.cz-off{gap:0!important}
+</style>
+<script>
+(function () {
+  var KEY = "cartes-repliees:" + (document.title || location.pathname);
+  var etat = {};
+  try { etat = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  function garder() { try { localStorage.setItem(KEY, JSON.stringify(etat)); } catch (e) {} }
+  var ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  function titreDe(tete) {
+    var h = /^H[1-4]$/.test(tete.tagName) ? tete : tete.querySelector("h1,h2,h3,h4");
+    return h ? (h.textContent || "").trim().slice(0, 80) : "";
+  }
+  function preparer(carte, strict) {
+    if (carte.querySelector(":scope > .cz-btn")) return;
+    var tete = carte.firstElementChild;
+    if (!tete || carte.children.length < 2) return;
+    if (tete.matches(".card, .box, section")) return;
+    if (tete.querySelector("[aria-expanded]") || carte.querySelector(":scope > [aria-expanded]")) return;
+    if (strict && !/^H[23]$/.test(tete.tagName) && !(tete.tagName === "HEADER" && tete.querySelector("h2,h3"))) return;
+    var titre = titreDe(tete);
+    if (!titre) return;
+    carte.classList.add("cz-card"); tete.classList.add("cz-head");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cz-btn"; b.innerHTML = ICONE;
+    function maj() {
+      var off = !!etat[titre];
+      carte.classList.toggle("cz-off", off);
+      b.setAttribute("aria-expanded", off ? "false" : "true");
+      b.setAttribute("aria-label", (off ? "Déplier « " : "Replier « ") + titre + " »");
+    }
+    b.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (etat[titre]) delete etat[titre]; else etat[titre] = 1;
+      garder(); maj();
+    });
+    carte.appendChild(b); maj();
+  }
+  var prevu = false;
+  function balayer() {
+    prevu = false;
+    document.querySelectorAll(".card, .box").forEach(function (c) { preparer(c, false); });
+    document.querySelectorAll("section:not(.card):not(.box), .grp, .wk").forEach(function (c) { preparer(c, true); });
+  }
+  function plus_tard() { if (!prevu) { prevu = true; requestAnimationFrame(balayer); } }
+  new MutationObserver(plus_tard).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", balayer); else balayer();
+})();
+</script>
 </body>
 </html>
