@@ -20,7 +20,7 @@ const INT=[1,2,4,7,30,90,180,365];
 const FREQ=['Tous les jours','Tous les 2 jours','Tous les 4 jours','Chaque semaine','Chaque mois','Tous les 3 mois','Tous les 6 mois','Chaque année'];
 const COLORS=['#8b7cff','#4fc3f7','#4dd0a8','#c4f25f','#ffd54f','#ffa25f','#ff7a7a','#f48fb1','#ce93d8','#90a4ae',
   '#5c9dff','#26c6da','#66bb6a','#a1887f','#ffcc80','#ff8a65','#f06292','#ba68c8','#7986cb','#e0e0e0'];
-const KEY='memo-cartes', APPV='10';
+const KEY='memo-cartes', APPV='11';
 const TITLES={accueil:"Aujourd'hui",paquets:'Paquets',reglages:'Réglages & données'};
 
 /* ---------- Données ---------- */
@@ -33,6 +33,15 @@ function norm(x){
 function load(){try{return norm(JSON.parse(localStorage.getItem(KEY)||'null'))||blank()}catch(e){return blank()}}
 let D=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Enregistrement impossible : stockage plein ou bloqué')}}
+
+/* Apparence : les 7 thèmes de Ferro, gardés sur l'appareil. */
+const THEMES=[['foret','Forêt','#e6eee3','#2f704b'],['braise','Braise','#1d1a18','#ff7a1a'],['sable','Sable','#f3e6d0','#d9743a'],['ciel','Ciel','#d3e8fb','#1f66cf'],['bonbon','Bonbon','#ffd9e8','#d43a86'],['espace','Espace','#0f0d28','#8a4be0'],['amalfi','Amalfi','#0d6573','#ffd21f']], KT='memo-theme';
+const theme=()=>{let t='';try{t=localStorage.getItem(KT)}catch(e){}return THEMES.some(x=>x[0]===t)?t:'foret'};
+function applyTheme(){
+  const t=theme(), h=document.documentElement; THEMES.forEach(x=>h.classList.toggle(x[0],x[0]===t));
+  const m=$('meta[name="theme-color"]'); if(m)m.content=getComputedStyle(h).getPropertyValue('--b1').trim()||'#234835';
+}
+applyTheme();
 
 const S={tab:'accueil',deck:null,q:null,filtre:'',bulk:false,armed:null,imp:null,sel:null,msel:null};
 const deckOf=id=>D.decks.find(d=>d.id===id);
@@ -223,6 +232,9 @@ function vReglages(){
     <label class="opt"><input type="radio" name="echec" value="descend"${e!=='reset'?' checked':''}><span><b>Descendre d'une boîte</b><small>La carte revient un peu plus vite (méthode douce).</small></span></label>
     <label class="opt"><input type="radio" name="echec" value="reset"${e==='reset'?' checked':''}><span><b>Retour en boîte 1</b><small>Leitner classique : la carte repart tous les jours.</small></span></label>
   </div>
+  <div class="card"><h2>Apparence</h2>
+    <div class="row">${THEMES.map(([k,n,a,b])=>`<button class="btn sm sw" type="button" data-act="theme" data-t="${k}" aria-pressed="${k===theme()}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('')}</div>
+  </div>
   ${vBoxesHelp()}
   <div class="card"><h2>Données</h2>
     <p class="sub">${pl(D.decks.length,'paquet')}, ${pl(D.cards.length,'carte')}. Tout reste sur cet appareil : exporte une sauvegarde pour la garder ou passer sur un autre appareil.</p>
@@ -412,6 +424,7 @@ function importData(x,merge){
 const ACT={
   tab:b=>{S.tab=b.dataset.t;S.deck=null;S.armed=null;S.sel=null;render();scrollTo(0,0)},
   opendeck:b=>{S.tab='paquets';S.deck=b.dataset.d;S.filtre='';S.bulk=false;S.sel=null;S.msel=null;render();scrollTo(0,0)},
+  theme:b=>{try{localStorage.setItem(KT,b.dataset.t)}catch(e){}applyTheme();render()},
   newdeck:()=>dlgDeck(null),
   editdeck:b=>dlgDeck(b.dataset.d),
   savedeck:b=>saveDeck(b.dataset.d),
