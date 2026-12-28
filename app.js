@@ -20,7 +20,7 @@ const INT=[1,2,4,7,30,90,180,365];
 const FREQ=['Tous les jours','Tous les 2 jours','Tous les 4 jours','Chaque semaine','Chaque mois','Tous les 3 mois','Tous les 6 mois','Chaque année'];
 const COLORS=['#8b7cff','#4fc3f7','#4dd0a8','#c4f25f','#ffd54f','#ffa25f','#ff7a7a','#f48fb1','#ce93d8','#90a4ae',
   '#5c9dff','#26c6da','#66bb6a','#a1887f','#ffcc80','#ff8a65','#f06292','#ba68c8','#7986cb','#e0e0e0'];
-const KEY='memo-cartes', APPV='11';
+const KEY='memo-cartes', APPV='12';
 const TITLES={accueil:"Aujourd'hui",paquets:'Paquets',reglages:'Réglages & données'};
 
 /* ---------- Données ---------- */
@@ -93,6 +93,19 @@ function streak(){
   return n;
 }
 
+/* Rappel de sauvegarde : date du dernier export et report éventuel, gardés sur l'appareil (hors sauvegarde). */
+const KS='memo-sauvegarde', SAUV_J=30, SAUV_REPORT=7, SAUV_MIN=10;
+function sauv(){try{return JSON.parse(localStorage.getItem(KS)||'null')||{}}catch(e){return {}}}
+function setSauv(o){try{o?localStorage.setItem(KS,JSON.stringify(Object.assign(sauv(),o))):localStorage.removeItem(KS)}catch(e){}}
+const joursSauv=()=>{const l=sauv().last;return l?Math.max(0,Math.round((toDate(today())-toDate(l))/864e5)):null};
+const sauvTxt=()=>{const j=joursSauv();return j===null?'Aucune sauvegarde faite sur cet appareil':j===0?"Dernière sauvegarde aujourd'hui":j===1?'Dernière sauvegarde hier':`Dernière sauvegarde il y a ${j} jours`};
+function vSauv(){
+  const j=joursSauv(), plus=sauv().plus;
+  if(D.cards.length<SAUV_MIN||(j!==null&&j<SAUV_J)||(plus&&today()<plus))return '';
+  return `<div class="card sauv"><div class="sauvt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><div><b>${sauvTxt()}</b><span>Tes cartes ne sont que sur cet appareil. Exporte-les, puis garde le fichier ailleurs (Drive, mail…).</span></div></div>
+    <div class="row"><button class="btn acc" type="button" data-act="export">Sauvegarder</button><button class="btn" type="button" data-act="sauvplus">Plus tard</button></div></div>`;
+}
+
 /* ---------- Vues ---------- */
 const dot=c=>`<i class="dot" style="--c:${esc(c)}"></i>`;
 
@@ -126,6 +139,7 @@ function vHome(){
       <div><b class="num">${st}</b><span>${st>1?'jours de suite':'jour de suite'}</span></div>
     </div>
   </div>
+  ${vSauv()}
   <div class="card"><div class="head"><h2>Paquets</h2><button class="btn sm" type="button" data-act="newdeck">+ Paquet</button></div><div class="list">${decks}</div></div>
   ${nb?vBoxes(null):''}
   ${nb?`<div class="card"><h2>7 prochains jours</h2><div class="fore">${days.map(([k,n])=>`<div><span class="num">${n||''}</span><i style="height:${n?Math.max(6,n/mx*70):2}px"></i><small>${esc(dDay.format(toDate(k)))}</small></div>`).join('')}</div></div>`:''}`;
@@ -238,6 +252,7 @@ function vReglages(){
   ${vBoxesHelp()}
   <div class="card"><h2>Données</h2>
     <p class="sub">${pl(D.decks.length,'paquet')}, ${pl(D.cards.length,'carte')}. Tout reste sur cet appareil : exporte une sauvegarde pour la garder ou passer sur un autre appareil.</p>
+    ${D.cards.length?`<p class="small"><b>${sauvTxt()}</b></p>`:''}
     <div class="row"><button class="btn" type="button" data-act="export">Exporter (JSON)</button><button class="btn" type="button" data-act="import">Importer…</button></div>
     <div class="row"><button class="btn red${S.armed==='wipe'?' armed':''}" type="button" data-act="wipe">${S.armed==='wipe'?'Confirmer : tout effacer':'Tout effacer'}</button></div>
   </div>
@@ -396,6 +411,7 @@ $('#cardsf').addEventListener('change',e=>{
 function exportData(){
   const b=new Blob([JSON.stringify(Object.assign({app:'memo',version:1,exported:new Date().toISOString()},D),null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='memo-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  setSauv({last:today(),plus:null}); render(); toast('Sauvegarde exportée');
 }
 $('#importf').addEventListener('change',e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f)return;
@@ -479,11 +495,12 @@ const ACT={
   practice:()=>{const ids=shuffle([...new Set(S.q.failed)]);start(S.q.deck,ids,true)},
   quit:()=>{S.q=null;render();scrollTo(0,0)},
   export:exportData,
+  sauvplus:()=>{setSauv({plus:iso(addDays(new Date(),SAUV_REPORT))});render();toast('Rappel dans '+SAUV_REPORT+' jours')},
   import:()=>$('#importf').click(),
   impadd:()=>S.imp&&importData(S.imp,true),
   imprep:b=>{if(!S.imp)return;if(!arm('imprep')){b.classList.add('armed');b.textContent='Confirmer : tout remplacer';return}importData(S.imp,false)},
   bulkfile:()=>$('#cardsf').click(),
-  wipe:()=>{if(!arm('wipe'))return render();D=blank();save();S.deck=null;render();toast('Données effacées')},
+  wipe:()=>{if(!arm('wipe'))return render();D=blank();save();setSauv(null);S.deck=null;render();toast('Données effacées')},
 };
 /* Appui long (0,5 s) sur une carte de la liste : démarre la sélection multiple. */
 let lp=false, lpT=null, lpX=0, lpY=0;

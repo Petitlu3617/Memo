@@ -221,3 +221,9 @@ em{color:color-mix(in srgb,var(--c,var(--acc)) var(--tc),var(--ink))}
 .sw{display:inline-flex;align-items:center;gap:8px}
 .sw i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);flex:none}
 .sw[aria-pressed=true]{background:var(--fl) border-box;border-color:transparent;color:var(--fl-ink)}
+
+/* Rappel de sauvegarde */
+.sauvt{display:flex;gap:12px;align-items:flex-start}
+.sauvt>svg{flex:none;width:40px;height:40px;padding:9px;border-radius:12px;background:var(--chip);fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sauvt>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.sauvt span{color:var(--ink2);font-size:14px}

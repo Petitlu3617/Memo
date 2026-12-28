@@ -23,6 +23,7 @@ Après chaque révision, la carte **change de côté** : la fois suivante, c'est
 - **Carte** : une carte peut porter un lieu (latitude, longitude). Il s'affiche sur une mini carte de l'Europe au dos de la carte pendant la révision, et le paquet gagne une vue d'ensemble avec tous ses lieux (toucher un point affiche son nom). En lot, le lieu est une 3e colonne facultative : `Golfe de Botnie ; Au nord de la mer Baltique ; 63, 20.5`. Si la carte existe déjà dans le paquet (même texte sur une face), elle reçoit simplement le lieu et garde sa progression. Le lieu se modifie aussi dans « Modifier la carte ». Fond de carte : Natural Earth (domaine public), dans `carte-europe.js`.
 - **Apparence** : les 7 thèmes de Ferro (Forêt par défaut, Braise, Sable, Ciel, Bonbon, Espace, Amalfi), dans les réglages. Le choix reste sur l'appareil.
 - **Données** : sauvegarde JSON ; à l'import, choix entre ajouter aux cartes existantes (les paquets de même nom sont fusionnés, les doublons ignorés) ou tout remplacer.
+- **Rappel de sauvegarde** : à partir de 10 cartes, l'accueil propose d'exporter si la dernière sauvegarde a 30 jours ou plus (ou s'il n'y en a jamais eu). « Plus tard » le repousse de 7 jours. La date de la dernière sauvegarde est aussi dans les réglages.
 
 Les données restent dans le navigateur de l'appareil (`localStorage`, clé `memo-cartes`). Exporte régulièrement une sauvegarde.
 
