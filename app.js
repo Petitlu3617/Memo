@@ -9,7 +9,7 @@ const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate())
 const today=()=>iso(new Date());
 const dLong=new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const dYear=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric'});
-const dDay=new Intl.DateTimeFormat('fr-FR',{weekday:'short'});
+const dCourt=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'});
 const pl=(n,s,p)=>n+' '+(n>1?(p||s+'s'):s);
 const na=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -20,19 +20,23 @@ const INT=[1,2,4,7,30,90,180,365];
 const FREQ=['Tous les jours','Tous les 2 jours','Tous les 4 jours','Chaque semaine','Chaque mois','Tous les 3 mois','Tous les 6 mois','Chaque année'];
 const COLORS=['#8b7cff','#4fc3f7','#4dd0a8','#c4f25f','#ffd54f','#ffa25f','#ff7a7a','#f48fb1','#ce93d8','#90a4ae',
   '#5c9dff','#26c6da','#66bb6a','#a1887f','#ffcc80','#ff8a65','#f06292','#ba68c8','#7986cb','#e0e0e0'];
-const KEY='memo-cartes', APPV='12';
+const KEY='memo-cartes', APPV='13';
 const TITLES={accueil:"Aujourd'hui",paquets:'Paquets',reglages:'Réglages & données'};
 
 /* ---------- Données ---------- */
-const blank=()=>({decks:[],cards:[],reg:{echec:'descend'},log:{}});
+const blank=()=>({decks:[],cards:[],reg:{echec:'descend'},log:{},hist:{}});
 function norm(x){
   const b=blank();
   if(!x||!Array.isArray(x.cards)||!Array.isArray(x.decks))return null;
-  return {decks:x.decks.filter(d=>d&&d.id),cards:x.cards.filter(c=>c&&c.id&&c.deck).map(c=>Object.assign({box:1,due:today(),side:0,ok:0,ko:0},c)),reg:Object.assign(b.reg,x.reg),log:x.log&&typeof x.log==='object'?x.log:{}};
+  return {decks:x.decks.filter(d=>d&&d.id),cards:x.cards.filter(c=>c&&c.id&&c.deck).map(c=>Object.assign({box:1,due:today(),side:0,ok:0,ko:0},c)),reg:Object.assign(b.reg,x.reg),log:x.log&&typeof x.log==='object'?x.log:{},hist:x.hist&&typeof x.hist==='object'?x.hist:{}};
 }
 function load(){try{return norm(JSON.parse(localStorage.getItem(KEY)||'null'))||blank()}catch(e){return blank()}}
 let D=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Enregistrement impossible : stockage plein ou bloqué')}}
+/* Progression : une carte est « ancrée » à partir de la boîte 5 (revue au plus une fois par mois). Un relevé par jour, gardé avec les données. */
+const ANCRE=5, ancrees=()=>D.cards.filter(c=>c.box>=ANCRE).length;
+function snap(){if(D.cards.length)D.hist[today()]=ancrees()}
+const releve=()=>{if(D.cards.length&&D.hist[today()]!==ancrees())save()};
+function save(){snap();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Enregistrement impossible : stockage plein ou bloqué')}}
 
 /* Apparence : les 7 thèmes de Ferro, gardés sur l'appareil. */
 const THEMES=[['foret','Forêt','#e6eee3','#2f704b'],['braise','Braise','#1d1a18','#ff7a1a'],['sable','Sable','#f3e6d0','#d9743a'],['ciel','Ciel','#d3e8fb','#1f66cf'],['bonbon','Bonbon','#ffd9e8','#d43a86'],['espace','Espace','#0f0d28','#8a4be0'],['amalfi','Amalfi','#0d6573','#ffd21f']], KT='memo-theme';
@@ -126,8 +130,6 @@ function vHome(){
       <button class="tx plain" type="button" data-act="opendeck" data-d="${d.id}"><b>${esc(d.name)}</b><span>${n?`<em>${pl(n,'carte')} à réviser</em> · `:''}${pl(all,'carte')}</span></button>
       ${n?`<button class="btn sm colored" type="button" data-act="start" data-d="${d.id}">Réviser</button>`:'<span class="pill grey">À jour</span>'}
     </div>`}).join('');
-  const days=[];for(let i=1;i<=7;i++){const k=iso(addDays(new Date(),i));days.push([k,D.cards.filter(c=>c.due===k).length])}
-  const mx=Math.max(1,...days.map(x=>x[1]));
   return `<div class="card hero">
     <div class="eyebrow">${esc(dLong.format(new Date()))}</div>
     <div class="big num">${due.length}</div>
@@ -142,7 +144,55 @@ function vHome(){
   ${vSauv()}
   <div class="card"><div class="head"><h2>Paquets</h2><button class="btn sm" type="button" data-act="newdeck">+ Paquet</button></div><div class="list">${decks}</div></div>
   ${nb?vBoxes(null):''}
-  ${nb?`<div class="card"><h2>7 prochains jours</h2><div class="fore">${days.map(([k,n])=>`<div><span class="num">${n||''}</span><i style="height:${n?Math.max(6,n/mx*70):2}px"></i><small>${esc(dDay.format(toDate(k)))}</small></div>`).join('')}</div></div>`:''}`;
+  ${nb?vProg(st):''}`;
+}
+
+/* Points de la courbe (8 semaines au plus) : le dernier relevé connu vaut jusqu'au suivant. */
+function courbe(){
+  const t=today(), deb=iso(addDays(new Date(),-56)), ks=Object.keys(D.hist).filter(k=>k<t).sort(), av=ks.filter(k=>k<=deb).pop();
+  const p=ks.filter(k=>k>deb).map(k=>[k,D.hist[k]]); if(av)p.unshift([deb,D.hist[av]]);
+  p.push([t,ancrees()]); return p;
+}
+/* Cartes ancrées gagnées en 7 jours (ou depuis le premier relevé s'il est plus récent) ; null le premier jour. */
+function gain(){
+  const t=today(), l=iso(addDays(new Date(),-7)), ks=Object.keys(D.hist).filter(k=>k<t).sort(), k=ks.filter(x=>x<=l).pop()||ks[0];
+  return k?ancrees()-D.hist[k]:null;
+}
+/* Réussite des 30 derniers jours, en % ; null sans révision. */
+function reussite(){
+  const l=iso(addDays(new Date(),-30)); let ok=0, n=0;
+  for(const k in D.log)if(k>l){ok+=D.log[k].ok;n+=D.log[k].ok+D.log[k].ko}
+  return n?Math.round(ok*100/n):null;
+}
+/* Conseils tirés des vrais résultats ; s'il y en a plusieurs, on alterne d'un jour à l'autre. */
+function conseil(){
+  const out=[], court=s=>s.length>40?s.slice(0,38).trim()+'…':s;
+  const c=D.cards.reduce((m,x)=>x.box<ANCRE&&x.ko>=4&&(!m||x.ko>m.ko)?x:m,null);
+  if(c)out.push(`« ${court(c.a)} » t'a échappé ${c.ko} fois : invente une image ou une petite histoire pour l'accrocher.`);
+  let pire=null;
+  for(const d of D.decks){const cs=cardsOf(d.id), ok=cs.reduce((a,x)=>a+x.ok,0), n=ok+cs.reduce((a,x)=>a+x.ko,0), p=n?ok/n:1;if(n>=20&&p<.7&&(!pire||p<pire.p))pire={d,p}}
+  if(pire)out.push(`« ${court(pire.d.name)} » te résiste (${Math.round(pire.p*100)} % de réussite) : essaie 10 cartes par jour plutôt que tout le paquet.`);
+  const due=dueOf(null).length;
+  if(due>60)out.push(`${due} cartes t'attendent : fais-les en plusieurs petites séances, tu retiendras mieux qu'en une seule longue.`);
+  return out.length?out[Math.floor(toDate(today())/864e5)%out.length]:'';
+}
+function vProg(st){
+  const n=ancrees(), nb=D.cards.length, pc=!n?0:n===nb?100:Math.min(99,Math.max(1,Math.round(n*100/nb))), g=gain(), re=reussite(), tip=conseil();
+  const dem=iso(addDays(new Date(),1)), nd=D.cards.filter(c=>c.due===dem).length, p=courbe();
+  let graph=`<p class="small muted">Ta courbe démarre aujourd'hui : elle se dessinera au fil des jours.</p>`;
+  if(p.length>1){
+    const t0=+toDate(p[0][0]), dt=toDate(p[p.length-1][0])-t0, vs=p.map(x=>x[1]), lo=Math.min(...vs), hi=Math.max(...vs);
+    const xy=p.map(([k,v])=>[(toDate(k)-t0)/dt*100, hi>lo?88-(v-lo)/(hi-lo)*80:48].map(v=>+v.toFixed(2))), l='M'+xy.map(a=>a.join(' ')).join('L'), y=xy[xy.length-1][1];
+    graph=`<div class="pgraph" role="img" aria-label="Cartes ancrées : de ${vs[0]} à ${n}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="aire" d="${l}L100 100L0 100Z"/><path class="trait" d="${l}"/></svg><i style="top:${y}%"></i></div>
+    <div class="paxe"><span>${esc(dCourt.format(toDate(p[0][0])))} · <b class="num">${vs[0]}</b></span><span>aujourd'hui · <b class="num">${n}</b></span></div>`;
+  }
+  return `<div class="card prog8"><h2>Ta progression</h2>
+    <div class="ptop"><div class="anneau"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="37"/>${n?`<circle class="on" cx="44" cy="44" r="37" pathLength="100" stroke-dasharray="${pc} 100"/>`:''}</svg><b class="num">${pc} %</b></div>
+      <div><b class="pbig num">${n}</b><b>${n>1?'infos bien ancrées':'info bien ancrée'}</b><span>sur ${nb}. ${n?'Beau travail !':'Les premières arrivent bientôt !'}</span></div></div>
+    <div class="ptrio"><div><b class="num">${g===null?'–':(g>0?'+':g<0?'−':'')+Math.abs(g)}</b><span>cette semaine</span></div><div><b class="num">${re===null?'–':re+' %'}</b><span>réussite 30 j</span></div><div><b class="num">${st} j</b><span>d'affilée</span></div></div>
+    <div><b class="small">Cartes ancrées</b>${graph}</div>
+    ${tip?`<div class="ptip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.500h4M8 14a6 6 0 1 1 8 0c-.7.7-1 1.300-1 2H9c0-.7-.3-1.300-1-2z"/></svg><span>${esc(tip)}</span></div>`:''}
+    <div class="pdem"><span>Arrivent demain</span><b class="num">${pl(nd,'carte')}</b></div></div>`;
 }
 
 function vBoxes(deckId){
@@ -536,8 +586,9 @@ let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('o
 
 /* Au retour sur l'appli un autre jour, recalculer les cartes dues. */
 let day=today();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==day){day=today();if(!S.q)render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==day){day=today();releve();if(!S.q)render()}});
 
+releve();
 render();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

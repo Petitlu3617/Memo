@@ -82,7 +82,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c,var(--
 .deckhead{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--c);padding-left:14px}
 .deckhead h2{font-size:24px}
 
-/* Boîtes et prévisions */
+/* Boîtes */
 .boxes{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
 .box .bar{width:100%;height:70px;background:var(--card2);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
@@ -90,10 +90,6 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c,var(--
 .box b{font-size:16px;margin-top:4px}
 .box small{font-size:11px;line-height:1.2}
 @media (max-width:520px){.boxes{grid-template-columns:repeat(4,1fr);row-gap:12px}}
-.fore{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px}
-.fore div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
-.fore i{display:block;width:70%;background:var(--chip);border-radius:6px}
-.fore span{font-size:13px;font-weight:700} .fore small{font-size:12px;color:var(--ink2)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .steps div{background:var(--card2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
 .steps b{color:var(--acc)} .steps span{font-size:12.5px;color:var(--ink2)}
@@ -208,7 +204,6 @@ h1,.hero .big{background:var(--h1);-webkit-background-clip:text;background-clip:
 em{color:color-mix(in srgb,var(--c,var(--acc)) var(--tc),var(--ink))}
 .btn.acc{background:var(--fl) border-box;border-color:transparent;color:var(--fl-ink);box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 26%,transparent)}
 .prog i{background:var(--flh)}
-.fore i{background:var(--flv)}
 .card:not([style*="--c"]) .box .bar i{background:var(--flv)}
 .btn.armed,.spk.del:active,.spk.del.armed,.koc{background:color-mix(in srgb,var(--ko) 16%,var(--card))}
 .okc{background:color-mix(in srgb,var(--ok) 16%,var(--card))}
@@ -227,3 +222,27 @@ em{color:color-mix(in srgb,var(--c,var(--acc)) var(--tc),var(--ink))}
 .sauvt>svg{flex:none;width:40px;height:40px;padding:9px;border-radius:12px;background:var(--chip);fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sauvt>div{min-width:0;display:flex;flex-direction:column;gap:2px}
 .sauvt span{color:var(--ink2);font-size:14px}
+
+/* Ta progression */
+.ptop{display:flex;align-items:center;gap:16px}
+.ptop>div:last-child{min-width:0;display:flex;flex-direction:column}
+.ptop span{color:var(--ink2);font-size:14px}
+.pbig{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--acc)}
+.anneau{position:relative;flex:none;width:92px;height:92px;display:grid;place-items:center}
+.anneau svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.anneau circle{fill:none;stroke:var(--chip);stroke-width:10}
+.anneau .on{stroke:var(--acc);stroke-linecap:round}
+.anneau b{position:relative;font-size:18px}
+.ptrio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ptrio div{background:var(--card2);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.ptrio b{font-size:20px} .ptrio span{font-size:12.5px;color:var(--ink2)}
+.pgraph{position:relative;height:84px;margin:8px 7px 0 0;border-bottom:1px solid var(--line)}
+.pgraph svg{display:block;width:100%;height:100%;overflow:visible}
+.pgraph .aire{fill:color-mix(in srgb,var(--acc) 18%,transparent)}
+.pgraph .trait{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pgraph i{position:absolute;left:100%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
+.paxe{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12.5px;color:var(--ink2)} .paxe b{color:var(--ink)}
+.ptip{display:flex;gap:10px;align-items:flex-start;background:var(--chip);border-radius:14px;padding:12px;font-size:14px;overflow-wrap:anywhere}
+.ptip svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptip span{min-width:0}
+.pdem{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:12px;font-size:14.5px}
